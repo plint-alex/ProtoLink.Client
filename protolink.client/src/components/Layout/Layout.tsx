@@ -211,16 +211,17 @@ export const Layout: React.FC<PropsWithChildren<FooProps>> = (props) => {
         'share-guest-banner-signed-in': isRu
             ? 'Просмотр по гостевой ссылке'
             : 'Viewing via guest link',
+        // E13 Cloud AddToSharedWithMe: appear = My Cloud (not SWM-only).
         'share-guest-banner-helper': isRu
-            ? 'Сессия вкладки не сохранит доступ — добавьте в «Доступные мне».'
-            : "This tab session won't keep it — add it to Shared with me.",
+            ? 'Сессия вкладки не сохранит доступ — добавьте в «Моё облако».'
+            : "This tab session won't keep it — add it to My Cloud.",
         'share-guest-sign-in': isRu ? 'Войти' : 'Sign in',
         'share-add-to-shared': isRu
-            ? 'Добавить в «Доступные мне»'
-            : 'Add to Shared with me',
+            ? 'Добавить в «Моё облако»'
+            : 'Add to My Cloud',
         'share-add-to-shared-toast': isRu
-            ? 'Добавлено в «Доступные мне»'
-            : 'Added to Shared with me',
+            ? 'Добавлено в «Моё облако»'
+            : 'Added to My Cloud',
         'share-add-to-shared-error': isRu
             ? 'Не удалось добавить. Повторите.'
             : "Couldn't add this. Try again.",
