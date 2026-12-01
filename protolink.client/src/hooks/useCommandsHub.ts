@@ -2,10 +2,6 @@ import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '../store/store'
 import {
-    connectCommandsHub,
-    disconnectCommandsHub,
-} from '../services/commandsHub'
-import {
     entityIdFromPathname,
     isDataChangedCommand,
     isHomeEntityPath,
@@ -18,6 +14,7 @@ import { catchUpEntityUpdates } from '../services/entityUpdatesCatchup'
  * Connects to /hubs/commands while authenticated.
  * - data_changed → subtree refresh (live path)
  * - reconnect / first entity route load → GetEntityUpdates catch-up (no polling)
+ * SignalR module loads only after JWT (keeps anon /communicator off the hub chunk).
  */
 export function useCommandsHub(): void {
     const dispatch = useAppDispatch()
@@ -33,6 +30,7 @@ export function useCommandsHub(): void {
     )
     const catchUpBusyRef = useRef(false)
     const lastCatchUpKeyRef = useRef<string | null>(null)
+    const hubEverConnectedRef = useRef(false)
 
     pathnameRef.current = location.pathname
     searchRef.current = location.search
@@ -92,27 +90,41 @@ export function useCommandsHub(): void {
 
     // Hub lifecycle: connect when JWT present; catch-up on reconnect (not blind GetEntities).
     useEffect(() => {
+        let cancelled = false
         const token = accessToken?.trim()
         if (!token) {
-            void disconnectCommandsHub()
+            if (hubEverConnectedRef.current) {
+                void import('../services/commandsHub').then((m) => {
+                    if (!cancelled) void m.disconnectCommandsHub()
+                })
+            }
             lastCatchUpKeyRef.current = null
-            return
+            return () => {
+                cancelled = true
+            }
         }
 
-        void connectCommandsHub(
-            () => accessToken,
-            {
-                onCommand: (commandType, parameters) => {
-                    void runLiveRefresh(commandType, parameters)
-                },
-                onReconnected: () => {
-                    void runCatchUp()
-                },
-            }
-        )
+        hubEverConnectedRef.current = true
+        void import('../services/commandsHub').then((m) => {
+            if (cancelled) return
+            void m.connectCommandsHub(
+                () => accessToken,
+                {
+                    onCommand: (commandType, parameters) => {
+                        void runLiveRefresh(commandType, parameters)
+                    },
+                    onReconnected: () => {
+                        void runCatchUp()
+                    },
+                }
+            )
+        })
 
         return () => {
-            void disconnectCommandsHub()
+            cancelled = true
+            void import('../services/commandsHub').then((m) => {
+                void m.disconnectCommandsHub()
+            })
         }
         // runLiveRefresh / runCatchUp close over refs + dispatch; token drives connect.
         // eslint-disable-next-line react-hooks/exhaustive-deps -- intentional: reconnect handlers use refs

@@ -1,25 +1,35 @@
-import React from 'react'
+import React, { Suspense, lazy } from 'react'
 import { BrowserRouter as Router, Route, Routes } from 'react-router-dom'
+import { CircularProgress, Box } from '@mui/material'
 import HomePage from './pages/HomePage'
-import LoginPage from './pages/LoginPage'
 import { Layout } from './components/Layout'
-import NotFoundPage from './pages/NotFoundPage'
 import EntityHomeRoute from './components/EntityHomeRoute'
 import { ROUTES } from './resources/routes-constants'
-import AdminPage from './pages/AdminPage/AdminPage'
-import TestPage from './pages/TestPage'
-import RegisterPage from './pages/RegisterPage'
-import ConfirmEmailPage from './pages/ConfirmEmailPage'
-import ForgotPasswordPage from './pages/ForgotPasswordPage'
-import ResetPasswordPage from './pages/ResetPasswordPage'
-import ChangePasswordPage from './pages/ChangePasswordPage'
-import ShareRedeemPage from './pages/ShareRedeemPage'
+
+/** Route-level splits: public entity hosts (/communicator via GetView) skip admin/auth graph. */
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const ConfirmEmailPage = lazy(() => import('./pages/ConfirmEmailPage'))
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'))
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
+const ChangePasswordPage = lazy(() => import('./pages/ChangePasswordPage'))
+const ShareRedeemPage = lazy(() => import('./pages/ShareRedeemPage'))
+const AdminPage = lazy(() => import('./pages/AdminPage/AdminPage'))
+const TestPage = lazy(() => import('./pages/TestPage'))
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
+
+const RouteFallback: React.FC = () => (
+    <Box sx={{ display: 'flex', justifyContent: 'center', py: 6 }}>
+        <CircularProgress size={28} />
+    </Box>
+)
 
 const RootComponent: React.FC = () => {
     return (
         <Router>
             <Layout name={'Layout'}>
-                <Routes>
+                <Suspense fallback={<RouteFallback />}>
+                    <Routes>
                         <Route path={ROUTES.HOMEPAGE_ROUTE} element={<HomePage />} />
                         <Route path={ROUTES.TEST_ROUTE} element={<TestPage />} />
                         <Route path={ROUTES.TEST_ROUTE + '/:id'} element={<TestPage />} />
@@ -36,7 +46,8 @@ const RootComponent: React.FC = () => {
                         {/* C2: /{guid}, /{guid}-{slug}, /{guid}/{anything} — id alone resolves */}
                         <Route path="/:id/*" element={<EntityHomeRoute />} />
                         <Route path="*" element={<NotFoundPage />} />
-                </Routes>
+                    </Routes>
+                </Suspense>
             </Layout>
         </Router>
     )

@@ -25,7 +25,31 @@ export default defineConfig({
         outDir: 'build',
         emptyOutDir: true,
         rollupOptions: {
-            external: ['aspnet_client']
+            external: ['aspnet_client'],
+            output: {
+                /**
+                 * Split vendor + keep public entity hosts (e.g. /communicator GetView)
+                 * from waiting on a single ~1.1MB index-*.js. Admin/auth stay route-lazy.
+                 */
+                manualChunks(id) {
+                    if (!id.includes('node_modules')) return undefined;
+                    // Leave @mui/@emotion to Rollup so Layout tree-shake ≠ full dynamic import.
+                    if (id.includes('@mui') || id.includes('@emotion')) return undefined;
+                    if (id.includes('@microsoft/signalr')) return 'signalr';
+                    if (
+                        id.includes('react-dom') ||
+                        id.includes('react-router') ||
+                        id.includes('react-redux') ||
+                        /[/\\]react[/\\]/.test(id) ||
+                        /[/\\]scheduler[/\\]/.test(id)
+                    ) {
+                        return 'react-vendor';
+                    }
+                    if (id.includes('@reduxjs') || id.includes('redux-persist')) return 'redux';
+                    if (id.includes('axios')) return 'axios';
+                    return 'vendor';
+                }
+            }
         }
     },
     server: {

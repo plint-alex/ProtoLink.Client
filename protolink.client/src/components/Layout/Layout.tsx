@@ -39,7 +39,6 @@ import {
     markShareSessionEnded,
 } from '../../services/shareSession';
 import { bumpSubtreeRefresh } from '../../services/subtreeRefreshBus';
-import { SearchPalette } from '../SearchPalette/SearchPalette';
 import EntityState from '../EntityState';
 import { ROUTES } from '../../resources/routes-constants';
 import {
@@ -49,6 +48,11 @@ import {
     resolveAppVersions,
     type ResolvedAppVersions,
 } from '../../services/versionService';
+
+/** Palette is Ctrl/Cmd+K only — keep off anonymous /communicator first-paint graph. */
+const SearchPalette = React.lazy(() =>
+    import('../SearchPalette/SearchPalette').then((m) => ({ default: m.SearchPalette }))
+);
 
 const BUILD_TIME_CLIENT_VERSION = String(import.meta.env.VITE_APP_VERSION ?? '0.0.0');
 
@@ -554,7 +558,9 @@ export const Layout: React.FC<PropsWithChildren<FooProps>> = (props) => {
             <ContentMain>
                 {props.children}
             </ContentMain>
-            <SearchPalette />
+            <React.Suspense fallback={null}>
+                <SearchPalette />
+            </React.Suspense>
             <Snackbar
                 open={toast.open}
                 autoHideDuration={4000}

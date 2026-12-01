@@ -4,9 +4,6 @@ import { PersistGate } from 'redux-persist/integration/react'
 import RootComponent from './RootComponent'
 import { persistor, store } from './store/store'
 import { ThemeProvider, createTheme } from '@mui/material/styles'
-import * as material from '@mui/material'
-import FolderOutlined from '@mui/icons-material/FolderOutlined'
-import InsertDriveFileOutlined from '@mui/icons-material/InsertDriveFileOutlined'
 import { getEntities, getEntity, type GetEntitiesParams } from './store/actions/thunkActions/entities'
 import { pickLocalizedName, type EntityValueLike } from './constants/entityParents'
 import { filterByLanguage } from './services/filterByLanguage'
@@ -35,26 +32,9 @@ if (!w.react) {
     w['useMemo'] = React.useMemo;
     w['useCallback'] = React.useCallback;
     w['createElement'] = React.createElement;
-    
-    // Material-UI components
-    w['@mui/material'] = material;
-    w['mui'] = material; // Shorter alias
-    w['muiIcons'] = {
-        FolderOutlined,
-        InsertDriveFileOutlined,
-    }
-    
-    // Common Material-UI components for convenience
-    w['Box'] = material.Box;
-    w['Typography'] = material.Typography;
-    w['Button'] = material.Button;
-    w['TextField'] = material.TextField;
-    w['Paper'] = material.Paper;
-    w['Grid'] = material.Grid;
-    w['Container'] = material.Container;
-    w['Card'] = material.Card;
-    w['CardContent'] = material.CardContent;
-    w['CardActions'] = material.CardActions;
+
+    // Full window.mui loads on demand via ensureMuiGlobals (GetView scripts that need it).
+    // Do not prefetch here — keeps public /communicator off the full Material namespace.
 
     // Internal helpers for dynamic views
     const existingInternal = w['internal'] ?? {};

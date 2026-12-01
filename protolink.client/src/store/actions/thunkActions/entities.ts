@@ -479,6 +479,12 @@ export const loadViewScript = createAsyncThunk<
                     .every((id) => typeof (window as unknown as Record<string, unknown>)[id] === 'function');
 
             if (scriptText && (!gv.loadedViewIds.has(cacheKey) || !hasAllMappedComponents)) {
+                // Skip full MUI wait for views that never touch window.mui (e.g. /communicator downloads).
+                const { viewScriptNeedsMui } = await import('../../../services/viewScriptNeedsMui');
+                if (viewScriptNeedsMui(scriptText)) {
+                    const { ensureMuiGlobals } = await import('../../../services/ensureMuiGlobals');
+                    await ensureMuiGlobals();
+                }
                 const script = document.createElement('script');
                 script.type = 'text/javascript';
                 // Isolate top-level declarations (e.g. const React = ...) per dynamic view payload
