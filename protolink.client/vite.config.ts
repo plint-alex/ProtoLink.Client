@@ -36,18 +36,28 @@ export default defineConfig({
                     // Leave @mui/@emotion to Rollup so Layout tree-shake ≠ full dynamic import.
                     if (id.includes('@mui') || id.includes('@emotion')) return undefined;
                     if (id.includes('@microsoft/signalr')) return 'signalr';
+                    // Keep the React runtime graph in one chunk. Do NOT also force a catch-all
+                    // "vendor" bucket: formik/yup/moment/etc. importing React while that bucket
+                    // is pulled into react-vendor init creates a circular chunk graph and blank
+                    // #root (TypeError: Cannot set properties of undefined (setting 'Children')).
                     if (
                         id.includes('react-dom') ||
                         id.includes('react-router') ||
                         id.includes('react-redux') ||
-                        /[/\\]react[/\\]/.test(id) ||
-                        /[/\\]scheduler[/\\]/.test(id)
+                        id.includes('react-hook-form') ||
+                        id.includes('react-copy-to-clipboard') ||
+                        id.includes('react-is') ||
+                        id.includes('scheduler') ||
+                        id.includes('use-sync-external-store') ||
+                        id.includes('hoist-non-react-statics') ||
+                        id.includes('prop-types') ||
+                        /[/\\]react[/\\]/.test(id)
                     ) {
                         return 'react-vendor';
                     }
                     if (id.includes('@reduxjs') || id.includes('redux-persist')) return 'redux';
                     if (id.includes('axios')) return 'axios';
-                    return 'vendor';
+                    return undefined;
                 }
             }
         }
